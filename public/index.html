@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Appointment App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="container">
+    <h1>BOOKING APPOINTMENT APP</h1>
+
+    <form id="appointment-form" action="/appointments" method="POST">
+      <div class="form-group">
+        <label for="username">UserName</label>
+        <input type="text" id="username" name="username" autocomplete="username" autocorrect="off" autocapitalize="none"
+          spellcheck="false" enterkeyhint="next" required>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" enterkeyhint="next" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" autocorrect="off" autocapitalize="none"
+          spellcheck="false" enterkeyhint="done" required>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" id="submit-btn">Submit</button>
+        <button type="button" id="cancel-btn" class="secondary-btn" hidden>Cancel</button>
+      </div>
+    </form>
+
+    <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="appointments-heading">
+      <h2 id="appointments-heading">Appointments</h2>
+      <ul id="appointment-list" class="appointment-list"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
