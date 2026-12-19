@@ -78,15 +78,14 @@ function createAppointmentElement(appointment) {
   return li;
 }
 
+function getErrorMessage(error, fallbackMessage) {
+  return error.response?.data?.error || error.message || fallbackMessage;
+}
+
 // GET /appointments - Fetch and display all appointments
 async function loadAppointments() {
   try {
-    const response = await fetch(API_URL);
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Could not load appointments.');
-    }
+    const { data } = await axios.get(API_URL);
 
     appointmentList.innerHTML = '';
     data.forEach((appointment) => {
@@ -95,7 +94,7 @@ async function loadAppointments() {
     });
     updateEmptyState();
   } catch (error) {
-    showStatus(error.message, 'error');
+    showStatus(getErrorMessage(error, 'Could not load appointments.'), 'error');
   }
 }
 
@@ -125,16 +124,7 @@ async function handleFormSubmit(event) {
   try {
     if (editingId === null) {
       // Add new appointment
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(appointmentData),
-      });
-      const savedAppointment = await response.json();
-
-      if (!response.ok) {
-        throw new Error(savedAppointment.error || 'Failed to add appointment.');
-      }
+      const { data: savedAppointment } = await axios.post(API_URL, appointmentData);
 
       const listItem = createAppointmentElement(savedAppointment);
       appointmentList.appendChild(listItem);
@@ -143,16 +133,10 @@ async function handleFormSubmit(event) {
       showStatus('Appointment booked successfully!', 'success');
     } else {
       // Update existing appointment
-      const response = await fetch(`${API_URL}/${editingId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(appointmentData),
-      });
-      const updatedAppointment = await response.json();
-
-      if (!response.ok) {
-        throw new Error(updatedAppointment.error || 'Failed to update appointment.');
-      }
+      const { data: updatedAppointment } = await axios.put(
+        `${API_URL}/${editingId}`,
+        appointmentData
+      );
 
       const existingItem = appointmentList.querySelector(`li[data-id="${editingId}"]`);
       const updatedItem = createAppointmentElement(updatedAppointment);
@@ -166,7 +150,9 @@ async function handleFormSubmit(event) {
       showStatus('Appointment updated successfully!', 'success');
     }
   } catch (error) {
-    showStatus(error.message, 'error');
+    const fallbackMessage =
+      editingId === null ? 'Failed to add appointment.' : 'Failed to update appointment.';
+    showStatus(getErrorMessage(error, fallbackMessage), 'error');
   } finally {
     submitBtn.disabled = false;
   }
@@ -175,14 +161,7 @@ async function handleFormSubmit(event) {
 // DELETE /appointments/:id - Delete an appointment and remove it from the UI
 async function deleteAppointment(id, listItem) {
   try {
-    const response = await fetch(`${API_URL}/${id}`, {
-      method: 'DELETE',
-    });
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Failed to delete appointment.');
-    }
+    await axios.delete(`${API_URL}/${id}`);
 
     listItem.remove();
     if (editingId === id) {
@@ -191,6 +170,6 @@ async function deleteAppointment(id, listItem) {
     updateEmptyState();
     showStatus('Appointment deleted successfully!', 'success');
   } catch (error) {
-    showStatus(error.message, 'error');
+    showStatus(getErrorMessage(error, 'Failed to delete appointment.'), 'error');
   }
 }
